@@ -1,0 +1,205 @@
+/* Global styles for the Visual Understanding Chat Assistant */
+
+.App {
+  text-align: center;
+}
+
+/* Custom scrollbar styles */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Chat message animations */
+.message-enter {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.message-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 300ms, transform 300ms;
+}
+
+/* Video upload area animations */
+.upload-area-enter {
+  opacity: 0;
+  transform: scale(0.9);
+}
+
+.upload-area-enter-active {
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 200ms, transform 200ms;
+}
+
+/* Progress bar custom styles */
+.analysis-progress {
+  background: linear-gradient(45deg, #2196f3 30%, #21cbf3 90%);
+  border-radius: 3px;
+}
+
+/* Event item hover effects */
+.event-item:hover {
+  background-color: rgba(25, 118, 210, 0.04);
+  transition: background-color 0.2s ease;
+}
+
+/* Custom Material-UI overrides */
+.MuiAccordion-root {
+  box-shadow: none !important;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.MuiAccordion-root:before {
+  display: none;
+}
+
+/* Responsive design helpers */
+@media (max-width: 768px) {
+  .App {
+    padding: 8px;
+  }
+  
+  .desktop-only {
+    display: none;
+  }
+}
+
+@media (min-width: 769px) {
+  .mobile-only {
+    display: none;
+  }
+}
+
+/* Loading spinner custom styles */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  gap: 16px;
+}
+
+/* Error state styles */
+.error-state {
+  color: #d32f2f;
+  background-color: #ffeaed;
+  border: 1px solid #f5c6cb;
+  border-radius: 4px;
+  padding: 16px;
+  margin: 8px 0;
+}
+
+/* Success state styles */
+.success-state {
+  color: #2e7d32;
+  background-color: #e8f5e8;
+  border: 1px solid #c8e6c9;
+  border-radius: 4px;
+  padding: 16px;
+  margin: 8px 0;
+}
+
+/* Chat bubble animations */
+@keyframes bubble-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.chat-bubble {
+  animation: bubble-in 0.3s ease-out;
+}
+
+/* Video analysis card styles */
+.analysis-card {
+  transition: all 0.2s ease-in-out;
+}
+
+.analysis-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* Custom button styles */
+.upload-button {
+  background: linear-gradient(45deg, #2196f3 30%, #21cbf3 90%);
+  border: 0;
+  border-radius: 25px;
+  box-shadow: 0 3px 5px 2px rgba(33, 203, 243, .3);
+  color: white;
+  height: 48px;
+  padding: 0 30px;
+  transition: all 0.3s ease;
+}
+
+.upload-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 15px 2px rgba(33, 203, 243, .4);
+}
+
+/* Drag and drop styles */
+.drag-active {
+  background-color: rgba(33, 150, 243, 0.08) !important;
+  border-color: #2196f3 !important;
+}
+
+.drag-reject {
+  background-color: rgba(244, 67, 54, 0.08) !important;
+  border-color: #f44336 !important;
+}
+
+/* Typography improvements */
+.monospace {
+  font-family: 'Roboto Mono', 'Courier New', monospace;
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Utility classes */
+.full-height {
+  height: 100%;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.no-select {
+  user-select: none;
+} 
