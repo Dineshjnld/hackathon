@@ -15,57 +15,106 @@ The Visual Understanding Chat Assistant is an agentic AI system that processes v
 - **⚡ Real-Time Interface**: Modern React frontend with Material-UI components
 - **🔄 Agentic Workflow**: Intelligent decision-making and response generation
 
-## 🏗️ Architecture
+## 🏗️ System Architecture
+
+### High-Level Architecture Overview
 
 ```mermaid
 graph TB
-    subgraph "Frontend (React + TypeScript)"
-        A[Video Upload Interface]
-        B[Chat Interface]
-        C[Analysis Display]
-        D[Real-time Updates]
+    subgraph "🎨 Frontend Layer"
+        A[fa:fa-upload Video Upload Interface]
+        B[fa:fa-comments Chat Interface]
+        C[fa:fa-chart-bar Analysis Display]
+        D[fa:fa-sync Real-time Updates]
     end
     
-    subgraph "Backend (FastAPI)"
-        E[API Gateway]
-        F[Video Processor]
-        G[AI Agent]
-        H[Conversation Manager]
+    subgraph "🔧 API Gateway Layer"
+        E[fa:fa-server FastAPI Router]
+        F[fa:fa-shield-alt CORS Middleware]
+        G[fa:fa-plug WebSocket Manager]
     end
     
-    subgraph "AI Services"
-        I[GPT-4V Vision]
-        J[GPT-4 Chat]
-        K[OpenCV Processing]
+    subgraph "⚙️ Core Services"
+        H[fa:fa-video Video Processor]
+        I[fa:fa-brain AI Agent]
+        J[fa:fa-database Conversation Manager]
     end
     
-    subgraph "Storage"
-        L[SQLite Database]
-        M[File System]
-        N[Session Cache]
+    subgraph "🤖 AI Services"
+        K[fa:fa-eye GPT-4V Vision]
+        L[fa:fa-robot GPT-4 Chat]
+        M[fa:fa-camera OpenCV Processing]
+    end
+    
+    subgraph "💾 Data Layer"
+        N[fa:fa-database SQLite Database]
+        O[fa:fa-folder File System]
+        P[fa:fa-memory Session Cache]
     end
     
     A --> E
-    B --> E
+    B --> G
     C --> E
-    E --> F
-    E --> G
+    D --> G
     E --> H
-    F --> K
-    F --> M
-    G --> I
+    E --> I
+    E --> J
+    F --> E
     G --> J
-    H --> L
-    H --> N
+    H --> M
+    H --> O
+    I --> K
+    I --> L
+    J --> N
+    J --> P
     
-    style A fill:#e1f5fe
-    style B fill:#e1f5fe
-    style C fill:#e1f5fe
-    style F fill:#f3e5f5
-    style G fill:#f3e5f5
-    style H fill:#f3e5f5
-    style I fill:#fff3e0
-    style J fill:#fff3e0
+    style A fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    style B fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    style C fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    style D fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    style H fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    style I fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    style J fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    style K fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    style L fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    style M fill:#e8f5e8,stroke:#388e3c,stroke-width:2px
+```
+
+### Component Interaction Flow
+
+```mermaid
+sequenceDiagram
+    participant U as 👤 User
+    participant F as 🎨 Frontend
+    participant A as 🔧 API Gateway
+    participant V as 📹 Video Processor
+    participant AI as 🤖 AI Agent
+    participant C as 💬 Chat Manager
+    participant D as 💾 Database
+    
+    Note over U,D: Video Upload & Analysis Flow
+    U->>F: Upload Video File
+    F->>A: POST /upload-video
+    A->>V: Process Video
+    V->>V: Extract Frames
+    V->>AI: Analyze Frames
+    AI->>AI: GPT-4V Analysis
+    AI->>C: Store Results
+    C->>D: Persist Analysis
+    A->>F: Analysis Results
+    F->>U: Display Results
+    
+    Note over U,D: Chat Conversation Flow
+    U->>F: Send Message
+    F->>A: POST /chat/{session_id}
+    A->>C: Get Context
+    C->>D: Retrieve History
+    A->>AI: Generate Response
+    AI->>AI: GPT-4 Processing
+    AI->>C: Store Turn
+    C->>D: Persist Conversation
+    A->>F: AI Response
+    F->>U: Display Response
 ```
 
 ### Component Breakdown
@@ -83,9 +132,70 @@ graph TB
 - **Conversation Manager**: Session management and context persistence
 
 #### Data Flow
-1. **Video Upload** → Validation → Frame Extraction → AI Analysis
-2. **Chat Request** → Context Retrieval → AI Processing → Response Generation
-3. **Analysis Results** → Database Storage → Frontend Display
+
+```mermaid
+flowchart LR
+    subgraph "📹 Video Processing Pipeline"
+        V1[fa:fa-upload Upload] --> V2[fa:fa-check Validation]
+        V2 --> V3[fa:fa-scissors Frame Extraction]
+        V3 --> V4[fa:fa-eye AI Analysis]
+        V4 --> V5[fa:fa-save Storage]
+    end
+    
+    subgraph "💬 Chat Processing Pipeline"
+        C1[fa:fa-message User Message] --> C2[fa:fa-history Context Retrieval]
+        C2 --> C3[fa:fa-brain AI Processing]
+        C3 --> C4[fa:fa-reply Response Generation]
+        C4 --> C5[fa:fa-save Conversation Storage]
+    end
+    
+    subgraph "📊 Result Display Pipeline"
+        R1[fa:fa-database Analysis Results] --> R2[fa:fa-chart-bar Frontend Display]
+        R2 --> R3[fa:fa-user User Interface]
+    end
+    
+    V5 --> R1
+    C5 --> R1
+    
+    style V1 fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    style V4 fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    style C3 fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    style R3 fill:#e8f5e8,stroke:#388e3c,stroke-width:2px
+```
+
+### Video Processing Workflow
+
+```mermaid
+graph TD
+    A[📤 Video Upload] --> B{📏 Size Check<br/>< 100MB?}
+    B -->|❌ No| B1[🚫 Reject File]
+    B -->|✅ Yes| C{⏱️ Duration Check<br/>< 2 minutes?}
+    C -->|❌ No| C1[🚫 Reject File]
+    C -->|✅ Yes| D{🎬 Format Check<br/>MP4/AVI/MOV/MKV?}
+    D -->|❌ No| D1[🚫 Reject File]
+    D -->|✅ Yes| E[🔍 Extract Metadata]
+    
+    E --> F[🖼️ Extract Key Frames<br/>1 FPS]
+    F --> G[📐 Resize Frames<br/>Max 1280px]
+    G --> H[🤖 GPT-4V Analysis]
+    
+    H --> I[🔍 Event Detection]
+    H --> J[📝 Scene Description]
+    H --> K[⚖️ Guideline Assessment]
+    
+    I --> L[📊 Compile Results]
+    J --> L
+    K --> L
+    L --> M[💾 Store Analysis]
+    M --> N[📱 Display to User]
+    
+    style A fill:#e3f2fd,stroke:#1976d2,stroke-width:3px
+    style H fill:#fff3e0,stroke:#f57c00,stroke-width:3px
+    style N fill:#e8f5e8,stroke:#388e3c,stroke-width:3px
+    style B1 fill:#ffebee,stroke:#d32f2f,stroke-width:2px
+    style C1 fill:#ffebee,stroke:#d32f2f,stroke-width:2px
+    style D1 fill:#ffebee,stroke:#d32f2f,stroke-width:2px
+```
 
 ## 🛠️ Tech Stack Justification
 
@@ -123,19 +233,203 @@ graph TB
 - Context-aware dialogue management
 - Summary generation and analysis
 
+### AI Processing Architecture
+
+```mermaid
+graph TB
+    subgraph "🧠 AI Analysis Pipeline"
+        A[🖼️ Video Frames] --> B[📤 Base64 Encoding]
+        B --> C[🤖 GPT-4V API Call]
+        C --> D[📋 Frame Analysis]
+        
+        D --> E[🔍 Event Extraction]
+        D --> F[📝 Description Generation]
+        D --> G[⚖️ Guideline Assessment]
+        
+        E --> H[📊 Event Aggregation]
+        F --> I[📄 Summary Generation]
+        G --> J[📈 Compliance Scoring]
+        
+        H --> K[💾 Results Storage]
+        I --> K
+        J --> K
+    end
+    
+    subgraph "💬 Conversation Pipeline"
+        L[💭 User Message] --> M[📚 Context Retrieval]
+        M --> N[🤖 GPT-4 API Call]
+        N --> O[💬 Response Generation]
+        O --> P[💾 Conversation Storage]
+    end
+    
+    K --> Q[📱 Frontend Display]
+    P --> Q
+    
+    style C fill:#fff3e0,stroke:#f57c00,stroke-width:3px
+    style N fill:#fff3e0,stroke:#f57c00,stroke-width:3px
+    style Q fill:#e8f5e8,stroke:#388e3c,stroke-width:3px
+```
+
+### Database Schema
+
+```mermaid
+erDiagram
+    SESSIONS {
+        string session_id PK
+        datetime created_at
+        datetime last_activity
+        int video_count
+        int message_count
+        string status
+    }
+    
+    VIDEO_ANALYSES {
+        int id PK
+        string session_id FK
+        string filename
+        float duration
+        text summary
+        text events_json
+        text guideline_adherence_json
+        datetime timestamp
+    }
+    
+    VIDEO_FRAMES {
+        int id PK
+        int video_analysis_id FK
+        int frame_number
+        float timestamp
+        string frame_path
+        text description
+    }
+    
+    CONVERSATION_TURNS {
+        int id PK
+        string session_id FK
+        text user_message
+        text ai_response
+        datetime timestamp
+        int context_length
+    }
+    
+    SESSIONS ||--o{ VIDEO_ANALYSES : has
+    SESSIONS ||--o{ CONVERSATION_TURNS : contains
+    VIDEO_ANALYSES ||--o{ VIDEO_FRAMES : includes
+```
+
 ### Frontend Technologies
 
-**React + TypeScript** - Provides:
-- Component-based architecture
-- Strong typing for better development
-- Excellent ecosystem and community support
-- Modern development tools and patterns
+```mermaid
+graph TB
+    subgraph "🎨 Frontend Stack"
+        A[⚛️ React 18]
+        B[📘 TypeScript]
+        C[🎨 Material-UI]
+        D[📤 React Dropzone]
+        E[📝 React Markdown]
+    end
+    
+    subgraph "🔧 Build Tools"
+        F[📦 Create React App]
+        G[⚡ Webpack]
+        H[🔄 Hot Reload]
+    end
+    
+    subgraph "✨ Features"
+        I[🎯 Type Safety]
+        J[📱 Responsive Design]
+        K[♿ Accessibility]
+        L[🎪 Interactive UI]
+    end
+    
+    A --> I
+    B --> I
+    C --> J
+    C --> K
+    D --> L
+    E --> L
+    
+    F --> G
+    G --> H
+    
+    style A fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    style B fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    style C fill:#e8f5e8,stroke:#388e3c,stroke-width:2px
+```
 
-**Material-UI** - Offers:
-- Professional, accessible design system
-- Comprehensive component library
-- Responsive design out of the box
-- Consistent user experience
+**Key Benefits:**
+- ⚛️ **React**: Component-based architecture with excellent ecosystem
+- 📘 **TypeScript**: Strong typing for better development experience
+- 🎨 **Material-UI**: Professional, accessible design system
+- 📱 **Responsive**: Works seamlessly across all device sizes
+
+### Technology Stack Overview
+
+```mermaid
+graph TB
+    subgraph "🌐 Client Side"
+        CLIENT[fa:fa-laptop User Browser]
+        REACT[fa:fa-react React + TypeScript]
+        MUI[fa:fa-palette Material-UI]
+    end
+    
+    subgraph "🔗 Communication"
+        HTTP[fa:fa-exchange-alt REST APIs]
+        WS[fa:fa-comments WebSocket]
+    end
+    
+    subgraph "⚙️ Server Side"
+        FASTAPI[fa:fa-rocket FastAPI]
+        PYTHON[fa:fa-python Python 3.9+]
+        ASYNC[fa:fa-sync Async/Await]
+    end
+    
+    subgraph "🧠 AI & Processing"
+        GPT4V[fa:fa-eye GPT-4V]
+        GPT4[fa:fa-robot GPT-4]
+        OPENCV[fa:fa-camera OpenCV]
+    end
+    
+    subgraph "💾 Data Storage"
+        SQLITE[fa:fa-database SQLite]
+        FILES[fa:fa-folder File System]
+        MEMORY[fa:fa-memory In-Memory Cache]
+    end
+    
+    subgraph "🐳 Deployment"
+        DOCKER[fa:fa-docker Docker]
+        COMPOSE[fa:fa-cubes Docker Compose]
+        NGINX[fa:fa-server Nginx]
+    end
+    
+    CLIENT --> REACT
+    REACT --> MUI
+    REACT --> HTTP
+    REACT --> WS
+    
+    HTTP --> FASTAPI
+    WS --> FASTAPI
+    FASTAPI --> PYTHON
+    PYTHON --> ASYNC
+    
+    FASTAPI --> GPT4V
+    FASTAPI --> GPT4
+    FASTAPI --> OPENCV
+    
+    FASTAPI --> SQLITE
+    FASTAPI --> FILES
+    FASTAPI --> MEMORY
+    
+    PYTHON --> DOCKER
+    DOCKER --> COMPOSE
+    COMPOSE --> NGINX
+    
+    style REACT fill:#61dafb,stroke:#20232a,stroke-width:2px
+    style FASTAPI fill:#009688,stroke:#00695c,stroke-width:2px
+    style GPT4V fill:#ff6b35,stroke:#e55100,stroke-width:2px
+    style GPT4 fill:#ff6b35,stroke:#e55100,stroke-width:2px
+    style DOCKER fill:#2496ed,stroke:#1976d2,stroke-width:2px
+```
 
 ## 📋 Prerequisites
 
@@ -235,33 +529,129 @@ npm start
 
 ### Using the Chat Assistant
 
-#### 1. Video Upload
-- Drag and drop a video file or click to select
-- Supported formats: MP4, AVI, MOV, MKV
-- Maximum duration: 2 minutes
-- Maximum file size: 100MB
+```mermaid
+journey
+    title User Journey: Video Analysis & Chat
+    section Upload Video
+      Open Application      : 5: User
+      Drag & Drop Video     : 4: User
+      File Validation       : 3: System
+      Upload Confirmation   : 5: User
+    section AI Processing
+      Frame Extraction      : 3: System
+      GPT-4V Analysis       : 4: System
+      Event Detection       : 4: System
+      Results Compilation   : 3: System
+    section Interact & Chat
+      View Analysis         : 5: User
+      Ask Questions         : 5: User
+      Get AI Responses      : 4: User
+      Explore Timeline      : 5: User
+    section Review Results
+      Check Violations      : 4: User
+      Read Recommendations  : 4: User
+      Export/Share          : 3: User
+```
 
-#### 2. Video Analysis
-The system automatically:
-- Extracts key frames at 1fps intervals
-- Analyzes each frame using GPT-4V
-- Detects events and objects
-- Assesses guideline adherence
-- Generates comprehensive summary
+#### 🎥 1. Video Upload Process
 
-#### 3. Multi-Turn Conversation
-Ask questions like:
-- "What events were detected in the video?"
-- "Were there any safety violations?"
-- "Can you explain what happened at timestamp 1:23?"
-- "What are your recommendations for improvement?"
+```mermaid
+graph LR
+    A[📱 Open App] --> B[📂 Select Video]
+    B --> C{📏 Valid File?}
+    C -->|✅ Yes| D[📤 Upload]
+    C -->|❌ No| E[⚠️ Show Error]
+    E --> B
+    D --> F[⏳ Processing...]
+    F --> G[✅ Analysis Complete]
+    
+    style A fill:#e8f5e8,stroke:#388e3c,stroke-width:2px
+    style G fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    style E fill:#ffebee,stroke:#d32f2f,stroke-width:2px
+```
 
-#### 4. Analysis Results
-View detailed results including:
-- **Summary**: Overall video content description
-- **Events**: Timestamped event detection with confidence scores
-- **Guideline Adherence**: Compliance analysis with violations and recommendations
-- **Interactive Timeline**: Navigate through detected events
+**Supported Features:**
+- 📁 **Formats**: MP4, AVI, MOV, MKV
+- ⏱️ **Duration**: Maximum 2 minutes  
+- 📦 **File Size**: Maximum 100MB
+- 🎯 **Validation**: Real-time file checking
+
+#### 🤖 2. AI Analysis Pipeline
+
+The system automatically performs:
+
+```mermaid
+graph TD
+    A[🎬 Video Input] --> B[🖼️ Extract Frames<br/>1 FPS Rate]
+    B --> C[🤖 GPT-4V Analysis<br/>Visual Understanding]
+    C --> D[🔍 Event Detection<br/>Traffic/Safety Events]
+    C --> E[📝 Scene Description<br/>Detailed Analysis]
+    C --> F[⚖️ Guideline Check<br/>Compliance Assessment]
+    
+    D --> G[📊 Generate Summary]
+    E --> G
+    F --> G
+    G --> H[📱 Display Results]
+    
+    style A fill:#e3f2fd,stroke:#1976d2,stroke-width:3px
+    style C fill:#fff3e0,stroke:#f57c00,stroke-width:3px
+    style H fill:#e8f5e8,stroke:#388e3c,stroke-width:3px
+```
+
+#### 💬 3. Interactive Conversation
+
+```mermaid
+graph LR
+    A[💭 User Question] --> B[📚 Load Context]
+    B --> C[🧠 AI Processing]
+    C --> D[💬 Smart Response]
+    D --> E[📝 Save to History]
+    E --> F[🔄 Ready for Next]
+    
+    style A fill:#e8f5e8,stroke:#388e3c,stroke-width:2px
+    style C fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    style D fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+```
+
+**Example Questions:**
+- 🔍 "What events were detected in the video?"
+- ⚠️ "Were there any safety violations?" 
+- ⏰ "Can you explain what happened at timestamp 1:23?"
+- 💡 "What are your recommendations for improvement?"
+
+#### 📊 4. Analysis Results Dashboard
+
+```mermaid
+graph TB
+    subgraph "📈 Results Overview"
+        A[📄 Video Summary]
+        B[📅 Event Timeline]
+        C[⚖️ Compliance Score]
+        D[💡 Recommendations]
+    end
+    
+    subgraph "🔍 Detailed View"
+        E[🎯 Event Details]
+        F[📸 Frame Analysis]
+        G[⏱️ Timestamp Navigation]
+        H[📊 Confidence Scores]
+    end
+    
+    A --> E
+    B --> F
+    C --> G
+    D --> H
+    
+    style A fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    style C fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    style D fill:#e8f5e8,stroke:#388e3c,stroke-width:2px
+```
+
+**Key Features:**
+- 📝 **Summary**: AI-generated overview of video content
+- 🎯 **Events**: Timestamped detection with confidence scores  
+- ⚖️ **Guideline Adherence**: Compliance analysis with violations
+- 🕐 **Interactive Timeline**: Click-to-navigate event timeline
 
 ### Example Conversation Flow
 
@@ -482,6 +872,103 @@ REACT_APP_DEBUG=true npm start
 ```
 
 ## 🚀 Deployment
+
+### Deployment Architecture
+
+```mermaid
+graph TB
+    subgraph "🌐 Production Environment"
+        subgraph "⚖️ Load Balancer"
+            LB[fa:fa-balance-scale Nginx]
+        end
+        
+        subgraph "🏗️ Application Layer"
+            APP1[fa:fa-server FastAPI Instance 1]
+            APP2[fa:fa-server FastAPI Instance 2]
+            APP3[fa:fa-server FastAPI Instance 3]
+        end
+        
+        subgraph "🗄️ Data Layer"
+            DB[(fa:fa-database PostgreSQL)]
+            REDIS[(fa:fa-memory Redis Cache)]
+            FS[fa:fa-folder File Storage]
+        end
+        
+        subgraph "☁️ External Services"
+            OPENAI[fa:fa-brain OpenAI API]
+            CDN[fa:fa-cloud CloudFlare CDN]
+        end
+    end
+    
+    subgraph "🐳 Container Orchestration"
+        DOCKER[fa:fa-docker Docker Compose]
+        MONITOR[fa:fa-chart-line Monitoring]
+        LOGS[fa:fa-file-text Logging]
+    end
+    
+    USER[fa:fa-user Users] --> CDN
+    CDN --> LB
+    LB --> APP1
+    LB --> APP2
+    LB --> APP3
+    
+    APP1 --> DB
+    APP2 --> DB
+    APP3 --> DB
+    
+    APP1 --> REDIS
+    APP2 --> REDIS
+    APP3 --> REDIS
+    
+    APP1 --> FS
+    APP2 --> FS
+    APP3 --> FS
+    
+    APP1 --> OPENAI
+    APP2 --> OPENAI
+    APP3 --> OPENAI
+    
+    DOCKER --> APP1
+    DOCKER --> APP2
+    DOCKER --> APP3
+    DOCKER --> DB
+    DOCKER --> REDIS
+    
+    style LB fill:#e3f2fd,stroke:#1976d2,stroke-width:3px
+    style DB fill:#f3e5f5,stroke:#7b1fa2,stroke-width:3px
+    style OPENAI fill:#fff3e0,stroke:#f57c00,stroke-width:3px
+    style USER fill:#e8f5e8,stroke:#388e3c,stroke-width:3px
+```
+
+### Development vs Production
+
+```mermaid
+graph LR
+    subgraph "💻 Development"
+        DEV_FE[fa:fa-laptop Frontend<br/>npm start]
+        DEV_BE[fa:fa-server Backend<br/>uvicorn --reload]
+        DEV_DB[(fa:fa-database SQLite)]
+        DEV_FS[fa:fa-folder Local Files]
+    end
+    
+    subgraph "🚀 Production"
+        PROD_LB[fa:fa-balance-scale Load Balancer]
+        PROD_APP[fa:fa-server App Container]
+        PROD_DB[(fa:fa-database PostgreSQL)]
+        PROD_REDIS[(fa:fa-memory Redis)]
+        PROD_FS[fa:fa-cloud Cloud Storage]
+    end
+    
+    DEV_FE -.->|docker build| PROD_APP
+    DEV_BE -.->|docker build| PROD_APP
+    DEV_DB -.->|migrate| PROD_DB
+    DEV_FS -.->|cloud sync| PROD_FS
+    
+    style DEV_FE fill:#e8f5e8,stroke:#388e3c,stroke-width:2px
+    style DEV_BE fill:#e8f5e8,stroke:#388e3c,stroke-width:2px
+    style PROD_LB fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    style PROD_APP fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+```
 
 ### Production Deployment
 
